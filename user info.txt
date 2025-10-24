@@ -1,0 +1,21 @@
+6️⃣ User Side
+
+Open your browser:
+👉 http://localhost/online_food_order/login.php
+
+Login with a test user (if none exists, register one first using register.php).
+Example user:
+
+Username: user1
+
+Password: user123
+
+After login, the user will see the Menu page.
+
+The user can:
+
+Browse food items by category (Breakfast, Lunch, Snacks, Drinks, etc.).
+
+Click Add to Cart.
+
+Open Cart and then proceed to Checkout.

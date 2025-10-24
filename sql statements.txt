@@ -1,0 +1,138 @@
+-- Single SQL script to recreate the online_food_order database and tables
+-- Copy this whole block into phpMyAdmin -> SQL or save as a .sql file and import.
+
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- Drop tables if they exist (drop children first)
+DROP TABLE IF EXISTS cart;
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS food_items;
+DROP TABLE IF EXISTS categories;
+DROP TABLE IF EXISTS users;
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- Create Database (if not present) and use it
+CREATE DATABASE IF NOT EXISTS online_food_order DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE online_food_order;
+
+-- ==========================
+-- USERS TABLE
+-- ==========================
+CREATE TABLE IF NOT EXISTS users (
+  id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(100) NOT NULL,
+  email VARCHAR(150) DEFAULT NULL,
+  password VARCHAR(255) NOT NULL,
+  role ENUM('admin','user') NOT NULL DEFAULT 'user',
+  points INT NOT NULL DEFAULT 0,
+  total_orders INT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_users_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ==========================
+-- CATEGORIES TABLE (optional helper)
+-- ==========================
+CREATE TABLE IF NOT EXISTS categories (
+  id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Insert sample categories
+INSERT INTO categories (id, name) VALUES
+(1, 'Breakfast'),
+(2, 'Lunch'),
+(3, 'Snacks'),
+(4, 'Cool Drinks')
+ON DUPLICATE KEY UPDATE name = VALUES(name);
+
+-- ==========================
+-- FOOD ITEMS TABLE
+-- (includes both category text and optional category_id for compatibility)
+-- ==========================
+CREATE TABLE IF NOT EXISTS food_items (
+  id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(200) NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  image VARCHAR(255) DEFAULT NULL,
+  category VARCHAR(100) DEFAULT NULL,    -- text category used by admin/manage_food.php
+  category_id INT(11) DEFAULT NULL,      -- optional FK to categories (used by menu grouping)
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_category_id (category_id),
+  CONSTRAINT fk_food_cat FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Insert sample food items (category text + category_id)
+INSERT INTO food_items (name, price, image, category, category_id) VALUES
+('Masala Dosa', 50.00, 'images/dosa.jpg', 'Breakfast', 1),
+('Idli Sambhar', 40.00, 'images/idli.jpg', 'Breakfast', 1),
+('Veg Thali', 120.00, 'images/thali.jpg', 'Lunch', 2),
+('Chicken Biryani', 180.00, 'images/biryani.jpg', 'Lunch', 2),
+('Samosa', 25.00, 'images/samosa.jpg', 'Snacks', 3),
+('French Fries', 80.00, 'images/fries.jpg', 'Snacks', 3),
+('Coca Cola', 40.00, 'images/coke.jpg', 'Cool Drinks', 4),
+('Fresh Juice', 60.00, 'images/juice.jpg', 'Cool Drinks', 4)
+ON DUPLICATE KEY UPDATE name = VALUES(name);
+
+-- ==========================
+-- CART TABLE
+-- (stores items temporarily before checkout)
+-- ==========================
+CREATE TABLE IF NOT EXISTS cart (
+  id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id INT(11) NOT NULL,
+  food_id INT(11) NOT NULL,
+  quantity INT(11) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_cart_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_cart_food FOREIGN KEY (food_id) REFERENCES food_items(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_cart_user_food (user_id, food_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ==========================
+-- ORDERS TABLE (per-item order records)
+-- - This table stores the food item purchased, quantity and the price snapshot at purchase time.
+-- - Many of the PHP files we assembled assume an orders table with food_id present.
+-- ==========================
+CREATE TABLE IF NOT EXISTS orders (
+  id INT(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  user_id INT(11) NOT NULL,
+  food_id INT(11) NOT NULL,
+  quantity INT(11) NOT NULL DEFAULT 1,
+  price DECIMAL(10,2) NOT NULL,            -- price snapshot at purchase time (per item)
+  total DECIMAL(10,2) NOT NULL,            -- subtotal for this row (price * quantity)
+  status VARCHAR(50) DEFAULT 'Pending',
+  order_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_orders_food FOREIGN KEY (food_id) REFERENCES food_items(id) ON DELETE CASCADE,
+  KEY idx_orders_user (user_id),
+  KEY idx_orders_food (food_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ==========================
+-- SAMPLE USERS (admin + test user)
+-- (plain-text passwords for testing only: admin123 / test123)
+-- ==========================
+INSERT INTO users (username, email, password, role, points) VALUES
+('admin', 'admin@food.com', 'admin123', 'admin', 0),
+('testuser', 'test@example.com', 'test123', 'user', 0)
+ON DUPLICATE KEY UPDATE username = VALUES(username);
+
+-- ==========================
+-- SAMPLE ORDERS (optional)
+-- Create a couple of sample orders for testuser (user id should be 2 after insert)
+-- NOTE: these assume the food_items insertion above created ids 1..8. If your ids differ, adjust accordingly.
+-- ==========================
+INSERT INTO orders (user_id, food_id, quantity, price, total, status)
+VALUES
+(2, 1, 2, 50.00, 100.00, 'Completed'),
+(2, 2, 3, 40.00, 120.00, 'Completed')
+ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id);
+
+-- ==========================
+-- Final notes (no further actions)
+-- ==========================
+-- Make sure your project db connection (db.php) points to:
+-- host = localhost, user = root, password = '', database = online_food_order

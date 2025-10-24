@@ -1,0 +1,14 @@
+4️⃣ Admin Login
+
+Open your browser and go to:
+👉 http://localhost/online_food_order/admin/admin_login.php
+
+Enter credentials:
+
+Username: admin
+
+Password: admin123
+
+Click Login.
+
+You’ll be taken to Admin Dashboard.

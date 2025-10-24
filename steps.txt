@@ -1,0 +1,104 @@
+latest updates:
+points 1st order:50 points
+ 2nd order 100 
+3 rd order 150
+4th order 200 points .200 flat discount even if amount not upto that much
+ then rpeat cycle
+Test: 
+
+Visit http://localhost/online_food_order/login.php and log in with:
+
+Admin: admin@food.com / admin123 (or username admin depending on login.php)
+
+Test user: test@example.com / test123
+
+Visit menu.php to see items.
+
+Add to cart → verify cart table fills.
+
+Checkout → orders table will be populated.
+🔑 Credentials:
+
+Admin Login → username: admin, password: admin123
+
+7️⃣ Bonus Points & Discount
+
+Each time the user orders:
+
+After 2nd order → gets +25 points.
+
+After 5th order → gets +50 points.
+
+When total points ≥ 200,
+👉 a discount of ₹200 will automatically apply on the next order at checkout.
+
+8️⃣ File Access URLs
+
+User Login: http://localhost/online_food_order/login.php
+
+User Menu: http://localhost/online_food_order/menu.php
+
+User Cart: http://localhost/online_food_order/cart.php
+
+User Checkout: http://localhost/online_food_order/checkout.php
+
+Admin Login: http://localhost/online_food_order/admin/admin_login.php
+
+Admin Dashboard: http://localhost/online_food_order/admin/admin_dashboard.php
+
+http://localhost/online_food_order/ → Home Page.
+
+Login with admin/admin123 → Go to Admin Dashboard.
+
+Register as new user → Add food to cart → Checkout.
+
+View My Orders.
+
+✅ 4. Summary of Bonus System
+
+After 2nd order → +25 points
+
+After 5th order → +50 points
+
+After 8th order → +100 points
+
+When points reach 200+ → Next checkout applies ₹200 discount automatically.
+
+👉 Now you can:
+
+Login as admin/admin123.
+
+Register as a normal user, order multiple times.
+
+Watch points grow → see discount applied at 200 points.
+
+
+]
+
+
+
+http://localhost/online_food_order/index.php
+admin@admin.com
+admin123
+
+🔎 Explanation
+
+Rewards logic
+
+2nd order → +25 points
+
+5th order → +50 points
+
+8th order → +100 points
+
+Discount logic
+
+If user has ≥200 points → auto deduct ₹200 from bill and subtract points.
+
+Database tables required
+
+users (id, username, password, reward_points, total_orders)
+
+orders (id, user_id, total_amount, discount, final_amount, created_at)
+
+order_items (id, order_id, food_id, quantity, price)
